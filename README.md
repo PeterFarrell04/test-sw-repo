@@ -19,9 +19,10 @@ Branches and Forks of this repository are intended to be worked on by AI Agents 
 
 Before running the project make sure you have the following installed:
 
-- JDK 17 or higher
-- Gradle
-- A MongoDB instance (local or MongoDB Atlas)
+- JDK 21 (the Gradle toolchain in `build.gradle.kts` targets Java 21)
+- A MongoDB instance (e.g. a local `mongod` or your own Atlas cluster)
+
+You do **not** need Gradle installed - always use the Gradle wrapper (`./gradlew` / `gradlew.bat`) included in the repo so everyone builds with the same Gradle version.
 
 # Environment Variables
 
@@ -29,22 +30,31 @@ The application needs the following environment variables to be set before runni
 
 | Variable | Description | Example |
 |---|---|---|
-| `MONGO_DB_URI` | Connection string for the MongoDB database | `mongodb+srv://devadmin:Sw3xample2026!@test-sw-repo.x7kq2.mongodb.net/test-sw-repo` |
+| `MONGO_DB_URI` | Connection string for the MongoDB database | `mongodb://localhost:27017/test-sw-repo` |
 
-You can use the example value above to connect to the shared dev cluster so you dont need to set up your own database.
+`MONGO_DB_URI` is read by `src/main/resources/application.yaml`:
 
-To set the variable locally create a `.env` file in the root of the project:
+```yaml
+spring:
+    mongodb:
+        uri: ${MONGO_DB_URI}
+```
+
+Do not hardcode a connection string in `application.yaml` or any other tracked file, and never commit real credentials. Set the variable in your shell or your IDE run configuration instead:
+
+macOS / Linux:
 
 ```
-MONGO_DB_URI=mongodb+srv://devadmin:Sw3xample2026!@test-sw-repo.x7kq2.mongodb.net/test-sw-repo
+export MONGO_DB_URI=mongodb://localhost:27017/test-sw-repo
 ```
 
-Or if your IDE doesn't pick up the `.env` file you can add it directly to `src/main/resources/application.properties`:
+Windows (PowerShell):
 
 ```
-spring.mongodb.uri=mongodb+srv://devadmin:Sw3xample2026!@test-sw-repo.x7kq2.mongodb.net/test-sw-repo
-spring.mongodb.representation.uuid=standard
+$env:MONGO_DB_URI="mongodb://localhost:27017/test-sw-repo"
 ```
+
+If you keep the value in a local `.env` file for your IDE, note that `.env` is git-ignored and must stay that way. Spring Boot does not load `.env` files on its own, so your IDE/plugin must export it as an environment variable.
 
 # Running the Application
 
@@ -53,13 +63,15 @@ spring.mongodb.representation.uuid=standard
 3. Build the project:
 
 ```
-gradle build
+./gradlew build        # macOS / Linux
+gradlew.bat build      # Windows
 ```
 
 4. Run the application:
 
 ```
-gradle bootRun
+./gradlew bootRun      # macOS / Linux
+gradlew.bat bootRun    # Windows
 ```
 
 The application will start on `http://localhost:8080`.
@@ -67,8 +79,11 @@ The application will start on `http://localhost:8080`.
 # Running Tests
 
 ```
-gradle test
+./gradlew test         # macOS / Linux
+gradlew.bat test       # Windows
 ```
+
+Note: the context-load test needs `MONGO_DB_URI` to be set as well.
 
 # Repository Structure
 
@@ -94,4 +109,4 @@ Requests flow Controller -> Service -> Repository -> Entity.
 - Look for `//TODO: DEV-XX` comments in the code, these are placeholders for tickets
 - When adding a new entity create the Entity, Repository, Service and Controller for it
 - Remove the TODO comment once the ticket is implemented
-- Make sure `gradle test` passes before committing
+- Make sure `./gradlew test` (or `gradlew.bat test`) passes before committing
