@@ -1,9 +1,9 @@
-Thanks for catching these - all three are fixed in the latest commit:
+I think this comment was meant for a different PR.
 
-1. JDK is now 21, matching the toolchain in `build.gradle.kts`.
-2. Credentials are gone; the example is a local placeholder (`mongodb://localhost:27017/test-sw-repo`). I also removed the suggestion to paste the URI into `application.properties` - we use `application.yaml`, which already reads `${MONGO_DB_URI}`.
-3. All commands now use the wrapper (`./gradlew` / `gradlew.bat`), and system Gradle is no longer listed as a prerequisite.
+DEV-02 is "Update README.md with running instructions and repo info". The diff only touches `README.md`. There's no `deleteUser` or `getUser` on this branch, `UserController.kt` has a single `POST /api/users` endpoint with explicit imports (no wildcard), and `UserServiceTests.kt` doesn't exist. The line numbers you quoted don't match anything here. So yes, I did read the ticket. That's exactly why I'm not adding delete/get/update endpoints and their tests in a docs PR.
 
-One correction on point 2: the URI was in the README, not the database. And agreed that it needs rotating. Removing it from the README doesn't remove it from git history (dc063bc), so can whoever owns the Atlas cluster rotate the `devadmin` password today? If this branch was ever pushed, we may want to scrub the history too.
+The points themselves sound right for whichever PR they belong to: 404 on deleting a missing user, validation in the service instead of the controller, `findById(id).orElseThrow { ... }`, and tests for the failure cases. If you link that PR (or the ticket), I'm happy to review or pick it up.
 
-Small thing as well: "rookie mistake" doesn't help much in a review. The leak is serious, but pointing at the problem is enough. Happy to pair on a pre-commit secret scan (e.g. gitleaks) so this can't slip through again.
+For this PR, the real problems were in the README: leaked Mongo credentials, `application.properties` instead of `application.yaml`, system Gradle instead of the wrapper, and JDK 17 instead of 21. All of those are fixed and re-checked. One thing still needs doing: the old `devadmin` password is still in the history of dc063bc. Can whoever owns the Atlas cluster rotate it?
+
+Also, a small request on tone. "Are we just guessing how REST APIs and Kotlin work now?" doesn't help anyone, and it lands worse when the comment is about the wrong PR. Pointing at the problems is enough.
