@@ -7,15 +7,17 @@ Adds the missing read, update and delete operations for users, so the user resou
 
 ## Changes
 - **UserService**
-  - `getUser(id)` returns the user, or throws a `ResponseStatusException` (404) if it isn't found.
-  - `updateUser(id, newUser)` updates only the user's name. The existing id is kept, so the unique identifier can't be changed.
+  - `getUser(id)` looks the user up with `findById` and throws a `ResponseStatusException` (404) if it isn't found.
+  - `updateUser(id, newUser)` returns 400 Bad Request if the body's id differs from the path id, 404 if the user doesn't exist, and otherwise updates the name.
   - `deleteUser(id)` checks that the user exists (404 if not) and then deletes it.
 - **UserController**
   - `GET /api/users/{id}`
   - `PUT /api/users/{id}`
   - `DELETE /api/users/{id}`
 - **Tests**
-  - Added `UserServiceTests` with Mockito-based unit tests for create, get (found and not found), update and delete.
+  - `UserServiceTests`: create, get, update and delete, plus the not-found cases for each and update with a changed id.
+  - `UserControllerTests`: standalone MockMvc tests that check the HTTP status codes (200, 404, 400).
+  - Fixed coding standards in `UserController`: no wildcard imports, no semicolons, no `()` on annotations. Files use CRLF with no trailing newline.
 
 ## Notes
 - No changes to `UserRepository` were needed; the built-in `MongoRepository` methods are enough.

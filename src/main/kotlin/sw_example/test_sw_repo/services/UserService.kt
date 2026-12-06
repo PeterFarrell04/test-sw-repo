@@ -25,24 +25,17 @@ class UserService(
     }
 
     fun getUser(id : UUID) : User {
-        val allUsers = userRepository.findAll()
-        var foundUser : User? = null
-        for (user in allUsers) {
-            if (user.id.toString().equals(id.toString())) {
-                foundUser = user
-                break
-            }
+        return userRepository.findById(id).orElseThrow {
+            ResponseStatusException(HttpStatus.NOT_FOUND, "User not found")
         }
-        if (foundUser == null) {
-            throw ResponseStatusException(HttpStatus.NOT_FOUND, "User not found")
-        }
-        return foundUser
     }
 
     fun updateUser(id : UUID, newUser : User) : User {
+        if (newUser.id != id) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "User id cannot be changed")
+        }
         val existingUser = getUser(id)
-        val updatedUser = existingUser.copy(name = newUser.name)
-        userRepository.save(updatedUser)
-        return updatedUser
+        val updatedUser = User(id = existingUser.id, name = newUser.name)
+        return userRepository.save(updatedUser)
     }
 }

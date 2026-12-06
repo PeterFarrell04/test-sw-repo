@@ -1,23 +1,30 @@
 package sw_example.test_sw_repo.controllers
 
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import sw_example.test_sw_repo.entities.User
 import sw_example.test_sw_repo.services.UserService
 import java.util.UUID
 
-@RestController()
+@RestController
 @RequestMapping("/api/users")
 class UserController(
     private val userService: UserService
 ) {
 
-    @PostMapping()
+    @PostMapping
     fun createUser(
         @RequestBody user : User
     ) : ResponseEntity<User> {
         val response = userService.createUser(user)
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(response)
     }
 
     @GetMapping("/{id}")
@@ -25,7 +32,7 @@ class UserController(
         @PathVariable id : UUID
     ) : ResponseEntity<User> {
         val response = userService.getUser(id)
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(response)
     }
 
     @PutMapping("/{id}")
@@ -34,7 +41,7 @@ class UserController(
         @RequestBody newUser : User
     ) : ResponseEntity<User> {
         val response = userService.updateUser(id, newUser)
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(response)
     }
 
     @DeleteMapping("/{id}")
@@ -42,6 +49,6 @@ class UserController(
         @PathVariable id : UUID
     ) : ResponseEntity<Unit> {
         userService.deleteUser(id)
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok().build()
     }
 }
