@@ -18,25 +18,21 @@ class UserService(
     }
 
     fun deleteUser(id : UUID) {
+        if (!userRepository.existsById(id)) {
+            throw ResponseStatusException(HttpStatus.NOT_FOUND, "User not found")
+        }
         userRepository.deleteById(id)
     }
 
-    fun getUser(id : UUID) : User {
-        val optionalUser = userRepository.findById(id)
-        var foundUser : User? = null
-        if (optionalUser.isPresent) {
-            foundUser = optionalUser.get()
-        } else {
-            foundUser = null
+    fun getUser(id : UUID) : User =
+        userRepository.findById(id).orElseThrow {
+            ResponseStatusException(HttpStatus.NOT_FOUND, "User not found")
         }
-        if (foundUser == null) {
-            throw ResponseStatusException(HttpStatus.NOT_FOUND, "User not found")
-        } else {
-            return foundUser
-        }
-    }
 
     fun updateUser(id : UUID, newUser : User) : User {
+        if (newUser.id != id) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "User id cannot be changed")
+        }
         val existingUser = getUser(id)
         val updatedUser = existingUser.copy(name = newUser.name)
         userRepository.save(updatedUser)

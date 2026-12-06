@@ -1,7 +1,14 @@
 package sw_example.test_sw_repo.controllers
 
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import sw_example.test_sw_repo.entities.User
 import sw_example.test_sw_repo.services.UserService
 import java.util.UUID
@@ -33,9 +40,6 @@ class UserController(
         @PathVariable id : UUID,
         @RequestBody newUser : User
     ) : ResponseEntity<User> {
-        if (newUser.id != id) {
-            return ResponseEntity.badRequest().build()
-        }
         val response = userService.updateUser(id, newUser)
         return ResponseEntity.ok(response)
     }

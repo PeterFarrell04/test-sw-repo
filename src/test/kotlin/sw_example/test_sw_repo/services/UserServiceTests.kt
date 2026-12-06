@@ -1,9 +1,12 @@
 package sw_example.test_sw_repo.services
 
 import org.junit.jupiter.api.Test
+import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
+import org.springframework.http.HttpStatus
 import org.springframework.web.server.ResponseStatusException
 import sw_example.test_sw_repo.entities.User
 import sw_example.test_sw_repo.repositories.UserRepository
@@ -36,7 +39,8 @@ class UserServiceTests {
     fun getUserThrowsWhenNotFound() {
         val id = UUID.randomUUID()
         `when`(userRepository.findById(id)).thenReturn(Optional.empty())
-        assertFailsWith<ResponseStatusException> { userService.getUser(id) }
+        val ex = assertFailsWith<ResponseStatusException> { userService.getUser(id) }
+        assertEquals(HttpStatus.NOT_FOUND, ex.statusCode)
     }
 
     @Test
@@ -56,9 +60,29 @@ class UserServiceTests {
     }
 
     @Test
-    fun deleteUserCallsRepository() {
+    fun updateUserThrowsBadRequestWhenIdChanged() {
         val id = UUID.randomUUID()
+        val ex = assertFailsWith<ResponseStatusException> {
+            userService.updateUser(id, User(id = UUID.randomUUID(), name = "Bob"))
+        }
+        assertEquals(HttpStatus.BAD_REQUEST, ex.statusCode)
+        verify(userRepository, never()).save(any(User::class.java))
+    }
+
+    @Test
+    fun deleteUserDeletesWhenFound() {
+        val id = UUID.randomUUID()
+        `when`(userRepository.existsById(id)).thenReturn(true)
         userService.deleteUser(id)
         verify(userRepository).deleteById(id)
+    }
+
+    @Test
+    fun deleteUserThrowsNotFoundWhenMissing() {
+        val id = UUID.randomUUID()
+        `when`(userRepository.existsById(id)).thenReturn(false)
+        val ex = assertFailsWith<ResponseStatusException> { userService.deleteUser(id) }
+        assertEquals(HttpStatus.NOT_FOUND, ex.statusCode)
+        verify(userRepository, never()).deleteById(id)
     }
 }
